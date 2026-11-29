@@ -1,9 +1,13 @@
 import secrets
 
 import pytest
+from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.db.models.functions import Length
 from django.test import Client as DjangoClient
+from django.test import RequestFactory
 from django.urls import reverse
+from django_boosted.admin.views import ViewGenerator
 
 from tests.app.models import Campus, City, Country
 
@@ -97,6 +101,168 @@ def test_list_object_view_renders_queryset(admin_client):
 
     assert response.status_code == 200
     assert "France" in response.content.decode()
+
+
+@pytest.mark.django_db()
+def test_list_filters_apply_to_injected_annotations_and_preserve_scope(superuser):
+    class MinimumLengthFilter(admin.SimpleListFilter):
+        title = "Minimum name length"
+        parameter_name = "minimum_length"
+
+        def lookups(self, request, model_admin):
+            return [("6", "At least six characters")]
+
+        def queryset(self, request, queryset):
+            if self.value() is None:
+                return queryset
+            return queryset.filter(name_length__gte=int(self.value()))
+
+    france = Country.objects.create(name="France")
+    italy = Country.objects.create(name="Italy")
+    Country.objects.create(name="Germany")
+    model_admin = admin.site._registry[Country]
+    queryset = (
+        Country.objects.filter(pk__in=[france.pk, italy.pk])
+        .annotate(name_length=Length("name"))
+        .order_by("-pk")
+    )
+    view = ViewGenerator(model_admin).generate_admin_custom_list_view(
+        lambda request: {
+            "queryset": queryset,
+            "list_display": ["name"],
+            "list_filter": [MinimumLengthFilter],
+        },
+        "Filtered countries",
+    )
+    request = RequestFactory().get("/", {"minimum_length": "6"})
+    request.user = superuser
+
+    response = view(request)
+    response.render()
+
+    changelist = response.context_data["cl"]
+    assert changelist.result_count == 1
+    assert changelist.full_result_count == 2
+    assert list(changelist.result_list) == [france]
+    assert changelist.has_active_filters
+    assert 'id="changelist-filter"' in response.content.decode()
+    assert "At least six characters" in response.content.decode()
+
+    request = RequestFactory().get("/")
+    request.user = superuser
+    response = view(request)
+    assert list(response.context_data["cl"].result_list) == [italy, france]
+    assert not response.context_data["cl"].has_active_filters
+
+
+@pytest.mark.django_db()
+def test_cross_model_list_uses_injected_model_for_field_filters(superuser):
+    france = Country.objects.create(name="France")
+    germany = Country.objects.create(name="Germany")
+    paris = City.objects.create(name="Paris", country=france)
+    City.objects.create(name="Berlin", country=germany)
+    model_admin = admin.site._registry[Country]
+    view = ViewGenerator(model_admin).generate_admin_custom_list_view(
+        lambda request: {
+            "queryset": City.objects.all(),
+            "list_display": ["name"],
+            "list_filter": ["country"],
+        },
+        "Filtered cities",
+    )
+    request = RequestFactory().get("/", {"country__id__exact": str(france.pk)})
+    request.user = superuser
+
+    response = view(request)
+    response.render()
+
+    changelist = response.context_data["cl"]
+    assert changelist.result_count == 1
+    assert list(changelist.result_list) == [paris]
+    assert changelist.opts is Country._meta
+    assert changelist.lookup_opts is City._meta
+    assert "Berlin" not in response.content.decode()
+
+    request = RequestFactory().get("/", {"country__id__exact": "invalid"})
+    request.user = superuser
+    assert view(request).status_code == 400
+
+
+@pytest.mark.django_db()
+def test_list_configuration_is_local_and_search_uses_payload_fields(superuser):
+    class IdSearchAdmin(admin.ModelAdmin):
+        search_fields = ["id"]
+
+    france = Country.objects.create(name="France")
+    finland = Country.objects.create(name="Finland")
+    italy = Country.objects.create(name="Italy")
+    Country.objects.create(name="Faraway outside scope")
+    model_admin = IdSearchAdmin(Country, admin.site)
+    original_page_size = model_admin.list_per_page
+    original_search_fields = model_admin.search_fields
+    original_display_links = model_admin.list_display_links
+    view = ViewGenerator(model_admin).generate_admin_custom_list_view(
+        lambda request: {
+            "queryset": Country.objects.filter(
+                pk__in=[france.pk, finland.pk, italy.pk]
+            ).order_by("-pk"),
+            "list_display": ["name"],
+            "list_display_links": None,
+            "search_fields": ["name"],
+            "list_per_page": 1,
+            "show_full_result_count": False,
+        },
+        "Searchable countries",
+    )
+    request = RequestFactory().get("/", {"q": "F"})
+    request.user = superuser
+
+    response = view(request)
+    response.render()
+
+    changelist = response.context_data["cl"]
+    assert changelist.result_count == 2
+    assert changelist.full_result_count is None
+    assert changelist.multi_page
+    assert changelist.list_display_links == ("name",)
+    assert list(changelist.result_list) == [finland]
+    assert changelist.model_admin is not model_admin
+    assert model_admin.list_per_page == original_page_size
+    assert model_admin.search_fields == original_search_fields
+    assert model_admin.list_display_links == original_display_links
+    assert model_admin.show_full_result_count
+
+    request = RequestFactory().get("/", {"q": "F", "p": 2})
+    request.user = superuser
+    assert list(view(request).context_data["cl"].result_list) == [france]
+
+
+@pytest.mark.django_db()
+def test_sample_filtered_list_view_exposes_native_configuration(admin_client):
+    france = Country.objects.create(name="France")
+    Country.objects.create(name="Germany")
+    Country.objects.create(name="Fiji")
+    url = reverse("admin:tests_app_country_filtered_list_view")
+
+    response = admin_client.get(url, {"country_name_length": "5", "q": "F"})
+
+    assert response.status_code == 200
+    changelist = response.context["cl"]
+    assert list(changelist.result_list) == [france]
+    assert changelist.result_count == 1
+    assert changelist.list_per_page == 10
+    assert changelist.full_result_count is None
+    assert len(changelist.filter_specs) == 2
+    content = response.content.decode()
+    assert "At least five characters" in content
+    assert "Name length" in content
+    assert admin.site._registry[Country].show_full_result_count
+    changelist_response = admin_client.get(
+        reverse("admin:tests_app_country_changelist")
+    )
+    assert "Filtered list example" in changelist_response.content.decode()
+
+    assert admin_client.get(url, {"country_name_length": "invalid"}).status_code == 400
 
 
 @pytest.mark.django_db()

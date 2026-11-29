@@ -36,6 +36,46 @@ admin.site.register(Client, ClientAdmin)
 
 With `APP_DIRS=True`, Django discovers the packaged templates automatically.
 
+## List views with native admin filters
+
+Return a queryset, display columns, and Django `list_filter` definitions from
+a list view. No application-specific template is needed:
+
+```python
+class CityAdmin(AdminBoostModel):
+    @admin_boost_view("list", "Cities by country")
+    def cities_by_country(self, request):
+        return {
+            "queryset": City.objects.select_related("country"),
+            "list_display": ["name", "country"],
+            "list_filter": ["country"],
+            "list_per_page": 50,
+            "show_full_result_count": False,
+        }
+```
+
+Both field filters and `admin.SimpleListFilter` subclasses are supported.
+Filters operate on the injected queryset, retaining its scope, annotations,
+and ordering. The standard admin sidebar, active-filter indicators, clear
+links, pagination, and optional facets use Django's filter definitions.
+Invalid lookup parameters return HTTP 400.
+
+Like `adminform` payloads, list payloads override configuration directly.
+Supported options are `list_display`, `list_display_links`, `list_filter`,
+`search_fields`, `list_per_page`, `list_max_show_all`, and
+`show_full_result_count`. The overrides apply to a view-local copy of the
+hosting `ModelAdmin`; ordinary admin pages and other requests are unchanged.
+Search uses the payload's `search_fields` on the injected queryset.
+
+For a queryset whose model differs from the hosting admin, filter fields are
+resolved against the queryset's model while breadcrumbs retain the hosting
+admin's model. Existing target-model permission checks still apply.
+Lists without filters or search fields return the injected queryset unchanged.
+
+In the sample application, open **Countries → Filtered list example** to
+try a native field filter and a `SimpleListFilter` on an annotation alongside
+search, a ten-row page size, and disabled full-result counting.
+
 ## Direct admin links
 
 Use `@admin_boost_link` to add an object-tool button that points directly to an

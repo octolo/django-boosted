@@ -1,11 +1,28 @@
 from django.contrib import admin
+from django.core.exceptions import SuspiciousOperation
+from django.db.models.functions import Length
 from django.urls import reverse
-
 from django_boosted import AdminBoostModel, admin_boost_link, admin_boost_view
 
 from ..forms import AlphabetForm, CountryForm
 from ..models import Country
 from .city import CityInline
+
+
+class CountryNameLengthFilter(admin.SimpleListFilter):
+    title = "Minimum name length"
+    parameter_name = "country_name_length"
+
+    def lookups(self, request, model_admin):
+        return [("5", "At least five characters"), ("8", "At least eight characters")]
+
+    def queryset(self, request, queryset):
+        value = self.value()
+        if value is None:
+            return queryset
+        if value not in {"5", "8"}:
+            raise SuspiciousOperation("Invalid minimum name length.")
+        return queryset.filter(name_length__gte=int(value))
 
 
 class CountryAdmin(AdminBoostModel):
@@ -102,6 +119,21 @@ class CountryAdmin(AdminBoostModel):
             "queryset": queryset,
             "list_display": ["name"],
             "search_fields": ["name"],
+        }
+
+    @admin.display(description="Name length")
+    def country_name_length(self, obj):
+        return obj.name_length
+
+    @admin_boost_view("list", "Filtered list example")
+    def filtered_list_view(self, request):
+        return {
+            "queryset": Country.objects.annotate(name_length=Length("name")),
+            "list_display": ["name", "country_name_length"],
+            "list_filter": [CountryNameLengthFilter, "name"],
+            "search_fields": ["name"],
+            "list_per_page": 10,
+            "show_full_result_count": False,
         }
 
     @admin_boost_view("form", "Custom Form View")

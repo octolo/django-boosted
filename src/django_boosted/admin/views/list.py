@@ -3,13 +3,37 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import copy
 
-from django.contrib.admin.views.main import ChangeList
-from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse, HttpResponseBase
+from django.contrib.admin.utils import build_q_object_from_lookup_parameters
+from django.contrib.admin.views.main import ChangeList, IncorrectLookupParameters
+from django.core.exceptions import FieldError, PermissionDenied
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseBase
 from django.template.response import TemplateResponse
+from django.utils.translation import gettext as _
 
 from .base import ViewGenerator
+
+_LIST_CONFIG_KEYS = (
+    "list_display",
+    "list_display_links",
+    "list_filter",
+    "search_fields",
+    "list_per_page",
+    "list_max_show_all",
+    "show_full_result_count",
+)
+
+
+def _list_admin(model_admin, payload):
+    """Apply list configuration to a view-local copy of the hosting admin."""
+    configured = copy(model_admin)
+    configured.list_filter = payload.get("list_filter", ())
+    configured.search_fields = payload.get("search_fields", ())
+    for name in _LIST_CONFIG_KEYS:
+        if name in payload:
+            setattr(configured, name, payload[name])
+    return configured
 
 
 class CustomChangeList(ChangeList):
@@ -20,9 +44,48 @@ class CustomChangeList(ChangeList):
         super().__init__(*args, **kwargs)
 
     def get_queryset(self, request, exclude_parameters=None):
-        if self._custom_queryset is not None:
+        if self._custom_queryset is None:
+            return super().get_queryset(request, exclude_parameters)
+        self.root_queryset = self._custom_queryset
+        if not self.list_filter and not self.search_fields:
             return self._custom_queryset
-        return super().get_queryset(request, exclude_parameters)
+        self.model = self._custom_queryset.model
+        self.lookup_opts = self.model._meta
+        (
+            self.filter_specs,
+            self.has_filters,
+            remaining_lookup_params,
+            may_have_duplicates,
+            self.has_active_filters,
+        ) = self.get_filters(request)
+        queryset = self._apply_filter_specs(request, exclude_parameters)
+        if remaining_lookup_params:
+            try:
+                queryset = queryset.filter(
+                    build_q_object_from_lookup_parameters(remaining_lookup_params)
+                )
+            except (FieldError, TypeError, ValueError) as exc:
+                raise IncorrectLookupParameters(exc) from exc
+        if self.search_fields:
+            queryset, search_duplicates = self.model_admin.get_search_results(
+                request, queryset, self.query
+            )
+            may_have_duplicates |= search_duplicates
+        self.clear_all_filters_qs = self.get_query_string(
+            new_params=remaining_lookup_params,
+            remove=self.get_filters_params(),
+        )
+        return queryset.distinct() if may_have_duplicates else queryset
+
+    def _apply_filter_specs(self, request, exclude_parameters):
+        queryset = self.root_queryset
+        for spec in self.filter_specs:
+            if spec.expected_parameters() == exclude_parameters:
+                continue
+            filtered = spec.queryset(request, queryset)
+            if filtered is not None:
+                queryset = filtered
+        return queryset
 
 
 def build_changelist(
@@ -79,7 +142,6 @@ class ListViewMixin(ViewGenerator):
         permission: str = "view",
         hidden: bool = False,
     ) -> Callable:
-
         def render_list_view(request, obj, payload):
             queryset = payload.get("queryset")
 
@@ -95,29 +157,33 @@ class ListViewMixin(ViewGenerator):
             list_display = payload.get("list_display", self.model_admin.list_display)
             list_filter = payload.get("list_filter", ())
             search_fields = payload.get("search_fields", ())
+            model_admin = _list_admin(self.model_admin, payload)
 
-            cl = build_changelist(
-                request=request,
-                model_admin=self.model_admin,
-                queryset=queryset,
-                list_display=list_display,
-                list_filter=list_filter,
-                search_fields=search_fields,
-            )
+            try:
+                cl = build_changelist(
+                    request=request,
+                    model_admin=model_admin,
+                    queryset=queryset,
+                    list_display=list_display,
+                    list_filter=list_filter,
+                    search_fields=search_fields,
+                )
+            except IncorrectLookupParameters:
+                return HttpResponseBadRequest(_("Invalid list filter parameters."))
 
             context = self._build_base_context(request, obj)
             context.update(
                 {
                     "title": label,
                     "cl": cl,
-                    "has_filters": bool(list_filter),
+                    "has_filters": bool(cl.has_filters),
                     "has_active_filters": cl.has_active_filters,
                     "preserved_filters": self.model_admin.get_preserved_filters(
                         request
                     ),
                     "action_form": getattr(cl, "action_form", None),
-                    "actions_on_top": self.model_admin.actions_on_top,
-                    "actions_on_bottom": self.model_admin.actions_on_bottom,
+                    "actions_on_top": model_admin.actions_on_top,
+                    "actions_on_bottom": model_admin.actions_on_bottom,
                 }
             )
 
@@ -125,13 +191,7 @@ class ListViewMixin(ViewGenerator):
                 {
                     k: v
                     for k, v in payload.items()
-                    if k
-                    not in {
-                        "queryset",
-                        "list_display",
-                        "list_filter",
-                        "search_fields",
-                    }
+                    if k != "queryset" and k not in _LIST_CONFIG_KEYS
                 }
             )
 
