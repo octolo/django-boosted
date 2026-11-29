@@ -113,9 +113,10 @@ def test_list_filters_apply_to_injected_annotations_and_preserve_scope(superuser
             return [("6", "At least six characters")]
 
         def queryset(self, request, queryset):
-            if self.value() is None:
+            value = self.value()
+            if value is None:
                 return queryset
-            return queryset.filter(name_length__gte=int(self.value()))
+            return queryset.filter(name_length__gte=int(value))
 
     france = Country.objects.create(name="France")
     italy = Country.objects.create(name="Italy")
@@ -232,7 +233,7 @@ def test_list_configuration_is_local_and_search_uses_payload_fields(superuser):
     assert model_admin.list_display_links == original_display_links
     assert model_admin.show_full_result_count
 
-    request = RequestFactory().get("/", {"q": "F", "p": 2})
+    request = RequestFactory().get("/", {"q": "F", "p": "2"})
     request.user = superuser
     assert list(view(request).context_data["cl"].result_list) == [france]
 

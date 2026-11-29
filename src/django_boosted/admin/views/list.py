@@ -5,8 +5,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from copy import copy
 
+from django.contrib.admin.options import IncorrectLookupParameters
 from django.contrib.admin.utils import build_q_object_from_lookup_parameters
-from django.contrib.admin.views.main import ChangeList, IncorrectLookupParameters
+from django.contrib.admin.views.main import ChangeList
 from django.core.exceptions import FieldError, PermissionDenied
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseBase
 from django.template.response import TemplateResponse
@@ -62,7 +63,8 @@ class CustomChangeList(ChangeList):
         if remaining_lookup_params:
             try:
                 queryset = queryset.filter(
-                    build_q_object_from_lookup_parameters(remaining_lookup_params)
+                    # django-stubs misstates get_filters() lookup value types.
+                    build_q_object_from_lookup_parameters(remaining_lookup_params)  # type: ignore[arg-type]
                 )
             except (FieldError, TypeError, ValueError) as exc:
                 raise IncorrectLookupParameters(exc) from exc
