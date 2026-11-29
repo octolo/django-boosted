@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.core.exceptions import SuspiciousOperation
 from django.db.models.functions import Length
 from django.urls import reverse
+
 from django_boosted import AdminBoostModel, admin_boost_link, admin_boost_view
 
 from ..forms import AlphabetForm, CountryForm

@@ -7,8 +7,8 @@ from django.db.models.functions import Length
 from django.test import Client as DjangoClient
 from django.test import RequestFactory
 from django.urls import reverse
-from django_boosted.admin.views import ViewGenerator
 
+from django_boosted.admin.views import ViewGenerator
 from tests.app.models import Campus, City, Country
 
 
