@@ -108,6 +108,7 @@ For example:
 def hello_view(self, request, obj):
     return {"message": f"Hello {obj}!"}
 
+
 @admin_boost_link("Cities", permission="locations.view_city", dropdown=True)
 def city_list_link(self, request, obj):
     return reverse("admin:locations_city_changelist") + f"?country__id__exact={obj.pk}"
