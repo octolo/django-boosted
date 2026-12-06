@@ -15,6 +15,7 @@ class AdminBoostViewConfig:
     requires_object: bool | None = None
     permission: str = "view"
     hidden: bool = False
+    dropdown: bool = False
 
 
 def admin_boost_view(
@@ -31,6 +32,7 @@ def admin_boost_view(
             requires_object=kwargs.get("requires_object"),
             permission=kwargs.get("permission", "view"),
             hidden=kwargs.get("hidden", False),
+            dropdown=kwargs.get("dropdown", False),
         )
 
     def decorator(func: Callable) -> Callable:
@@ -43,6 +45,7 @@ def admin_boost_view(
             "requires_object": config.requires_object,
             "permission": config.permission,
             "hidden": config.hidden,
+            "dropdown": config.dropdown,
         }
         return func
 
@@ -68,6 +71,7 @@ def admin_boost_link(
     *,
     permission: str = "view",
     requires_object: bool = True,
+    dropdown: bool = False,
 ):
     """Register a direct link in the admin object or list tools."""
 
@@ -76,6 +80,7 @@ def admin_boost_link(
             "label": label,
             "permission": permission,
             "requires_object": requires_object,
+            "dropdown": dropdown,
         }
         return func
 

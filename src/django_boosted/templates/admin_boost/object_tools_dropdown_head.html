@@ -1,0 +1,8 @@
+{% load static %}
+{% if boost_dropdown_items %}
+<link rel="stylesheet" href="{% static 'admin_boost/vendor/js-contextmenu/base.css' %}">
+<link rel="stylesheet" href="{% static 'admin_boost/vendor/js-contextmenu/default.css' %}">
+<link rel="stylesheet" href="{% static 'admin_boost/object_tools_dropdown.css' %}">
+<script defer src="{% static 'admin_boost/vendor/js-contextmenu/js-contextmenu.js' %}"></script>
+<script defer src="{% static 'admin_boost/object_tools_dropdown.js' %}"></script>
+{% endif %}

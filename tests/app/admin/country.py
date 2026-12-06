@@ -40,10 +40,19 @@ class CountryAdmin(AdminBoostModel):
         "label_link_default_big",
     ]
 
-    @admin_boost_link("Cities", permission="tests_app.view_city")
+    @admin_boost_link("Cities", permission="tests_app.view_city", dropdown=True)
     def city_list_link(self, request, obj):
         url = reverse("admin:tests_app_city_changelist")
         return f"{url}?country__id__exact={obj.pk}"
+
+    @admin_boost_link(
+        "All cities",
+        permission="tests_app.view_city",
+        requires_object=False,
+        dropdown=True,
+    )
+    def all_cities_link(self, request):
+        return reverse("admin:tests_app_city_changelist")
 
     @admin.display(description="Success Small")
     def label_link_success_small(self, obj):
@@ -99,7 +108,7 @@ class CountryAdmin(AdminBoostModel):
     def label_link_default_big(self, obj):
         return self.format_label("Default", "default", size="big")
 
-    @admin_boost_view("message", "Custom Message View")
+    @admin_boost_view("message", "Custom Message View", dropdown=True)
     def custom_message_view(self, request):
         return {"message": "This is a custom message view"}
 
@@ -145,7 +154,7 @@ class CountryAdmin(AdminBoostModel):
     def custom_json_object_view(self, request, obj):
         return {"object_json": {"name": "Custom 1", "id": 1}}
 
-    @admin_boost_view("message", "Custom Message Object View")
+    @admin_boost_view("message", "Custom Message Object View", dropdown=True)
     def custom_message_object_view(self, request, obj):
         return {"message": f"This is a custom message object view for {obj}"}
 

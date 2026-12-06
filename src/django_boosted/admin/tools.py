@@ -5,6 +5,13 @@ from django.urls import reverse
 from .permissions import has_configured_permission
 
 
+def _tool_item(config: dict, url: str) -> dict:
+    item = {"label": config["label"], "url": url}
+    if config.get("dropdown"):
+        item["dropdown"] = True
+    return item
+
+
 def get_boost_view_names(self) -> list[str]:
     """Get list of boost view names."""
     return list(self.boost_views or [])
@@ -37,7 +44,7 @@ def get_boost_object_tools(self, request, object_id: str) -> list[dict]:
             args=[object_id],
             current_app=self.admin_site.name,
         )
-        items.append({"label": config["label"], "url": url})
+        items.append(_tool_item(config, url))
     return items
 
 
@@ -60,7 +67,7 @@ def get_boost_list_tools(self, request) -> list[dict]:
             f"admin:{self.model._meta.app_label}_{self.model._meta.model_name}_{view_name}",
             current_app=self.admin_site.name,
         )
-        items.append({"label": config["label"], "url": url})
+        items.append(_tool_item(config, url))
     return items
 
 
@@ -76,7 +83,7 @@ def get_boost_object_links(self, request, obj) -> list[dict]:
             continue
         url = link(request, obj)
         if url:
-            items.append({"label": config["label"], "url": url})
+            items.append(_tool_item(config, url))
     return items
 
 
@@ -92,5 +99,5 @@ def get_boost_list_links(self, request) -> list[dict]:
             continue
         url = link(request)
         if url:
-            items.append({"label": config["label"], "url": url})
+            items.append(_tool_item(config, url))
     return items

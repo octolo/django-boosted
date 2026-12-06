@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if boost_dropdown_items %}
+  <li data-boost-dropdown-trigger hidden>
+    <button type="button" aria-haspopup="menu" aria-expanded="false">{% translate "Actions" %}</button>
+  </li>
+  {% for item in boost_dropdown_items %}
+    <li data-boost-dropdown-item><a href="{{ item.url }}">{{ item.label }}</a></li>
+  {% endfor %}
+{% endif %}

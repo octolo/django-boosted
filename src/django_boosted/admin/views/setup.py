@@ -51,4 +51,5 @@ def setup_boost_views(self, view_generator: ViewGenerator):
             continue
 
         view = generator_method(original_method, label, **kwargs)
+        view._admin_boost_config["dropdown"] = config.get("dropdown", False)
         setattr(self, attr_name, view)

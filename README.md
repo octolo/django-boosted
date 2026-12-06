@@ -96,6 +96,28 @@ class CountryAdmin(AdminBoostModel):
 Set `requires_object=False` to place a direct link in changelist tools instead.
 The decorated method then receives only `request`.
 
+## Dropdown object tools
+
+Set `dropdown=True` on individual `@admin_boost_view` or `@admin_boost_link`
+decorators to group those actions under an **Actions** button. Object actions
+and changelist actions are grouped separately; other tools remain inline.
+For example:
+
+```python
+@admin_boost_view("message", "Say hello", dropdown=True)
+def hello_view(self, request, obj):
+    return {"message": f"Hello {obj}!"}
+
+@admin_boost_link("Cities", permission="locations.view_city", dropdown=True)
+def city_list_link(self, request, obj):
+    return reverse("admin:locations_city_changelist") + f"?country__id__exact={obj.pk}"
+```
+
+`AdminBoostViewConfig(dropdown=True)` is also supported. Existing permission
+checks still apply, and no button is shown if no dropdown actions are allowed.
+The bundled local js-contextmenu 0.4.0 assets follow Django's light/dark theme
+automatically. If JavaScript is unavailable, the actions remain ordinary links.
+
 ## Nested admin inlines
 
 `AdminBoostModel` can edit inline trees of any finite depth. A class that owns

@@ -1,6 +1,11 @@
 {% extends "admin/change_list.html" %}
 {% load i18n admin_urls %}
 
+{% block extrahead %}
+  {{ block.super }}
+  {% include "admin_boost/object_tools_dropdown_head.html" %}
+{% endblock %}
+
 {% block breadcrumbs %}
 {% if object or title %}
 <div class="breadcrumbs">
@@ -24,5 +29,6 @@
       <a href="{{ item.url }}">{{ item.label }}</a>
     </li>
   {% endfor %}
+  {% include "admin_boost/object_tools_dropdown.html" %}
 {% endblock %}
 

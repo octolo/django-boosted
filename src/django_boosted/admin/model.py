@@ -34,6 +34,15 @@ from .tools import (
 from .views import ViewGenerator, setup_boost_views
 
 
+def _set_object_tools(extra_context, items):
+    extra_context["object_tools_items"] = [
+        item for item in items if not item.get("dropdown")
+    ]
+    extra_context["boost_dropdown_items"] = [
+        item for item in items if item.get("dropdown")
+    ]
+
+
 class AdminBoostFormat:
     """Admin format mixin."""
 
@@ -135,7 +144,7 @@ class AdminBoostModel(ModelAdmin, AdminBoostFormat):
         items = list(extra_context.get("object_tools_items") or [])
         items.extend(self.get_boost_list_tools(request))
         items.extend(self.get_boost_list_links(request))
-        extra_context["object_tools_items"] = items
+        _set_object_tools(extra_context, items)
         return super().changelist_view(request, extra_context)
 
     def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
@@ -147,7 +156,7 @@ class AdminBoostModel(ModelAdmin, AdminBoostFormat):
             items.extend(self.get_boost_object_tools(request, object_id))
             if obj is not None:
                 items.extend(self.get_boost_object_links(request, obj))
-            extra_context["object_tools_items"] = items
+            _set_object_tools(extra_context, items)
 
         if "submit_actions" not in extra_context:
             extra_context["submit_actions"] = self.get_submit_actions(request, obj)

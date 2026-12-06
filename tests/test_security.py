@@ -146,6 +146,7 @@ def test_direct_admin_link_honors_target_permission(staff_user):
                 f"{reverse('admin:tests_app_city_changelist')}"
                 f"?country__id__exact={country.pk}"
             ),
+            "dropdown": True,
         }
     ]
 

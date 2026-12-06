@@ -1,0 +1,51 @@
+.object-tools [data-boost-dropdown-trigger][hidden],
+.object-tools [data-boost-dropdown-item][hidden] {
+    display: none;
+}
+
+.object-tools [data-boost-dropdown-trigger] button {
+    display: block;
+    border: 0;
+    border-radius: 15px;
+    padding: 3px 12px;
+    background: var(--object-tools-bg);
+    color: var(--object-tools-fg);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    line-height: inherit;
+    text-transform: uppercase;
+}
+
+.object-tools [data-boost-dropdown-trigger] button:hover,
+.object-tools [data-boost-dropdown-trigger] button:focus {
+    background: var(--object-tools-hover-bg);
+}
+
+.object-tools [data-boost-dropdown-trigger] button::after {
+    content: "";
+    display: inline-block;
+    margin-inline-start: 0.5em;
+    vertical-align: 0.15em;
+    border: 0.35em solid transparent;
+    border-bottom: 0;
+    border-top-color: currentColor;
+}
+
+.jscm-context-menu.boost-admin-actions-menu[data-jscm-theme="default"] {
+    --jscm-bg: var(--object-tools-bg);
+    --jscm-color: var(--object-tools-fg);
+    --jscm-border: var(--border-color);
+    --jscm-shadow: none;
+    --jscm-active-bg: var(--button-bg);
+    --jscm-active-color: var(--button-fg);
+    --jscm-hover-bg: var(--button-bg);
+    --jscm-hover-color: var(--button-fg);
+}
+
+.jscm-context-menu.boost-admin-actions-menu .jscm-label {
+    color: inherit;
+    font-size: inherit;
+}

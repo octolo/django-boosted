@@ -3,12 +3,21 @@ import secrets
 import pytest
 from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 from django.db.models.functions import Length
+from django.template.response import TemplateResponse
 from django.test import Client as DjangoClient
 from django.test import RequestFactory
 from django.urls import reverse
 
 from django_boosted.admin.views import ViewGenerator
+from django_boosted.decorators import (
+    AdminBoostViewConfig,
+    admin_boost_link,
+    admin_boost_view,
+)
+from tests.app.admin.country import CountryAdmin
 from tests.app.models import Campus, City, Country
 
 
@@ -311,6 +320,115 @@ def test_direct_object_link_filters_related_admin_list(admin_client):
     content = city_response.content.decode()
     assert "Paris" in content
     assert "Berlin" not in content
+
+
+@pytest.mark.django_db()
+@pytest.mark.parametrize(
+    ("page", "grouped", "inline"),
+    [
+        ("changelist", {"Custom Message View", "All cities"}, "Custom JSON View"),
+        ("change", {"Custom Message Object View", "Cities"}, "Custom Json Object View"),
+    ],
+)
+def test_dropdown_tools_are_grouped_with_visible_fallback(
+    admin_client, page, grouped, inline
+):
+    country = Country.objects.create(name="France")
+    args = [country.pk] if page == "change" else []
+    response = admin_client.get(reverse(f"admin:tests_app_country_{page}", args=args))
+
+    assert {
+        item["label"] for item in response.context["boost_dropdown_items"]
+    } == grouped
+    assert inline in {item["label"] for item in response.context["object_tools_items"]}
+    content = response.content.decode()
+    assert "data-boost-dropdown-trigger hidden" in content
+    assert content.count("data-boost-dropdown-item") == len(grouped)
+    assert "admin_boost/vendor/js-contextmenu/js-contextmenu.js" in content
+    for item in response.context["boost_dropdown_items"]:
+        assert f'href="{item["url"]}"' in content
+        assert item["label"] in content
+
+
+@pytest.mark.django_db()
+def test_dropdown_excludes_links_without_permission_and_is_absent_when_empty(
+    staff_user,
+):
+    country = Country.objects.create(name="France")
+    content_type = ContentType.objects.get_for_model(Country)
+    staff_user.user_permissions.add(
+        Permission.objects.get(content_type=content_type, codename="view_country")
+    )
+    client = _client(staff_user)
+    response = client.get(reverse("admin:tests_app_country_change", args=[country.pk]))
+    assert {item["label"] for item in response.context["boost_dropdown_items"]} == {
+        "Custom Message Object View"
+    }
+
+    staff_user.user_permissions.clear()
+    city_type = ContentType.objects.get_for_model(City)
+    staff_user.user_permissions.add(
+        Permission.objects.get(content_type=city_type, codename="view_city")
+    )
+    response = client.get(reverse("admin:tests_app_city_changelist"))
+    assert response.status_code == 200
+    assert not response.context.get("boost_dropdown_items")
+    assert b"object_tools_dropdown.js" not in response.content
+
+
+@pytest.mark.django_db()
+def test_dropdown_config_and_extra_context_are_preserved(superuser):
+    class ConfigAdmin(CountryAdmin):
+        @admin_boost_view(
+            "message", "Configured", config=AdminBoostViewConfig(dropdown=True)
+        )
+        def configured_view(self, request):
+            return {"message": "Configured"}
+
+        @admin_boost_view("message", "Hidden", hidden=True, dropdown=True)
+        def hidden_view(self, request):
+            return {"message": "Hidden"}
+
+        @admin_boost_link("Inline link", requires_object=False)
+        def inline_link(self, request):
+            return "/inline/"
+
+    model_admin = ConfigAdmin(Country, admin.site)
+    config = model_admin.get_boost_view_config("configured_view")
+    assert config is not None
+    assert config["dropdown"] is True
+
+    request = RequestFactory().get("/")
+    request.user = superuser
+    assert {"label": "Inline link", "url": "/inline/"} in (
+        model_admin.get_boost_list_links(request)
+    )
+    model_admin.boost_views = ("hidden_view",)
+    assert "Hidden" not in {
+        item["label"] for item in model_admin.get_boost_list_tools(request)
+    }
+    response = admin.site._registry[Country].changelist_view(
+        request,
+        extra_context={
+            "object_tools_items": [
+                {
+                    "label": '<img src=x onerror="alert(1)">',
+                    "url": "/?a=1&b=2",
+                    "dropdown": True,
+                },
+                {"label": "Extra link", "url": "/extra/"},
+            ]
+        },
+    )
+    assert isinstance(response, TemplateResponse)
+    response.render()
+    html = response.content.decode()
+    assert "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;" in html
+    assert 'href="/?a=1&amp;b=2"' in html
+    assert response.context_data is not None
+    assert {"label": "Extra link", "url": "/extra/"} in response.context_data[
+        "object_tools_items"
+    ]
 
 
 @pytest.mark.django_db()
