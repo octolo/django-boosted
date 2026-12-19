@@ -62,8 +62,9 @@ Invalid lookup parameters return HTTP 400.
 
 Like `adminform` payloads, list payloads override configuration directly.
 Supported options are `list_display`, `list_display_links`, `list_filter`,
-`search_fields`, `list_per_page`, `list_max_show_all`, and
-`show_full_result_count`. The overrides apply to a view-local copy of the
+`search_fields`, `list_per_page`, `list_max_show_all`,
+`show_full_result_count`, `actions`, `actions_on_top`, and
+`actions_on_bottom`. The overrides apply to a view-local copy of the
 hosting `ModelAdmin`; ordinary admin pages and other requests are unchanged.
 Search uses the payload's `search_fields` on the injected queryset.
 

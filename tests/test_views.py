@@ -248,6 +248,41 @@ def test_list_configuration_is_local_and_search_uses_payload_fields(superuser):
 
 
 @pytest.mark.django_db()
+def test_list_configuration_can_publish_actions(superuser):
+    Country.objects.create(name="France")
+    model_admin = admin.site._registry[Country]
+
+    def save_all(modeladmin, request, queryset):
+        return None
+
+    save_all.short_description = "Save all"
+    view = ViewGenerator(model_admin).generate_admin_custom_list_view(
+        lambda request: {
+            "queryset": Country.objects.all(),
+            "list_display": ["name"],
+            "actions": [save_all],
+            "actions_on_top": True,
+            "actions_on_bottom": False,
+        },
+        "Countries",
+    )
+    request = RequestFactory().get("/")
+    request.user = superuser
+
+    response = view(request)
+    response.render()
+
+    html = response.content.decode()
+    changelist = response.context_data["cl"]
+    assert "save_all" in changelist.model_admin.get_actions(request)
+    assert "delete_selected" not in changelist.model_admin.get_actions(request)
+    assert response.context_data["actions_on_top"] is True
+    assert "Save all" in html
+    assert "Delete selected" not in html
+    assert "save_all" not in model_admin.get_actions(request)
+
+
+@pytest.mark.django_db()
 def test_sample_filtered_list_view_exposes_native_configuration(admin_client):
     france = Country.objects.create(name="France")
     Country.objects.create(name="Germany")

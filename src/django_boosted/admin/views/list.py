@@ -23,6 +23,9 @@ _LIST_CONFIG_KEYS = (
     "list_per_page",
     "list_max_show_all",
     "show_full_result_count",
+    "actions",
+    "actions_on_top",
+    "actions_on_bottom",
 )
 
 
@@ -34,6 +37,21 @@ def _list_admin(model_admin, payload):
     for name in _LIST_CONFIG_KEYS:
         if name in payload:
             setattr(configured, name, payload[name])
+    if "actions" in payload:
+        allowed = {
+            action.__name__ if callable(action) else action
+            for action in payload["actions"] or ()
+        }
+        get_actions = configured.get_actions
+
+        def list_actions(request, _allowed=allowed, _get_actions=get_actions):
+            return {
+                name: value
+                for name, value in _get_actions(request).items()
+                if name in _allowed
+            }
+
+        configured.get_actions = list_actions
     return configured
 
 
@@ -173,19 +191,32 @@ class ListViewMixin(ViewGenerator):
             except IncorrectLookupParameters:
                 return HttpResponseBadRequest(_("Invalid list filter parameters."))
 
+            action_form = None
+            media = model_admin.media
+            if "actions" in payload and model_admin.get_actions(request):
+                action_form = model_admin.action_form(auto_id=None)
+                action_form.fields["action"].choices = model_admin.get_action_choices(
+                    request
+                )
+                media += action_form.media
+
             context = self._build_base_context(request, obj)
             context.update(
                 {
                     "title": label,
                     "cl": cl,
+                    "media": media,
                     "has_filters": bool(cl.has_filters),
                     "has_active_filters": cl.has_active_filters,
                     "preserved_filters": self.model_admin.get_preserved_filters(
                         request
                     ),
-                    "action_form": getattr(cl, "action_form", None),
+                    "action_form": action_form,
                     "actions_on_top": model_admin.actions_on_top,
                     "actions_on_bottom": model_admin.actions_on_bottom,
+                    "actions_selection_counter": model_admin.actions_selection_counter,
+                    "selection_note": _("0 of %(cnt)s selected")
+                    % {"cnt": len(cl.result_list)},
                 }
             )
 
