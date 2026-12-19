@@ -252,10 +252,9 @@ def test_list_configuration_can_publish_actions(superuser):
     Country.objects.create(name="France")
     model_admin = admin.site._registry[Country]
 
+    @admin.action(description="Save all")
     def save_all(modeladmin, request, queryset):
         return None
-
-    save_all.short_description = "Save all"
     view = ViewGenerator(model_admin).generate_admin_custom_list_view(
         lambda request: {
             "queryset": Country.objects.all(),
