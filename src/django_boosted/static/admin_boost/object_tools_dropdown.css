@@ -34,18 +34,20 @@
     border-top-color: currentColor;
 }
 
-.jscm-context-menu.boost-admin-actions-menu[data-jscm-theme="default"] {
-    --jscm-bg: var(--object-tools-bg);
-    --jscm-color: var(--object-tools-fg);
-    --jscm-border: var(--border-color);
-    --jscm-shadow: none;
-    --jscm-active-bg: var(--button-bg);
-    --jscm-active-color: var(--button-fg);
-    --jscm-hover-bg: var(--button-bg);
-    --jscm-hover-color: var(--button-fg);
+.jso-context-menu.boost-admin-actions-menu[data-jso-theme="default"] {
+    --jso-item-pad-block: 0.5em;
+    --jso-item-pad-inline: 1em;
+    --jso-bg: var(--object-tools-bg);
+    --jso-color: var(--object-tools-fg);
+    --jso-border: var(--border-color);
+    --jso-shadow: none;
+    --jso-active-bg: var(--button-bg);
+    --jso-active-color: var(--button-fg);
+    --jso-hover-bg: var(--button-bg);
+    --jso-hover-color: var(--button-fg);
 }
 
-.jscm-context-menu.boost-admin-actions-menu .jscm-label {
+.jso-context-menu.boost-admin-actions-menu .jso-label {
     color: inherit;
     font-size: inherit;
 }

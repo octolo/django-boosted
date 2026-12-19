@@ -1,7 +1,7 @@
 "use strict";
 
-if (typeof JSContextMenu === "undefined") {
-  console.error("django-boosted: js-contextmenu could not be loaded.");
+if (typeof JSOverlay === "undefined") {
+  console.error("django-boosted: js-overlay could not be loaded.");
 } else {
   document.querySelectorAll(".object-tools").forEach((tools, index) => {
     const holder = tools.querySelector("[data-boost-dropdown-trigger]");
@@ -14,7 +14,7 @@ if (typeof JSContextMenu === "undefined") {
       if (!link) throw new Error("django-boosted: dropdown item has no link.");
       return { label: link.textContent.trim(), href: link.getAttribute("href") };
     });
-    const menu = JSContextMenu.createContextMenu({ closeOnMouseLeave: false });
+    const menu = JSOverlay.createContextMenu({ closeOnMouseLeave: false });
     menu.element.classList.add("boost-admin-actions-menu");
     menu.element.id = `boost-actions-menu-${index}`;
     trigger.setAttribute("aria-controls", menu.element.id);

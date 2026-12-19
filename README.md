@@ -116,7 +116,7 @@ def city_list_link(self, request, obj):
 
 `AdminBoostViewConfig(dropdown=True)` is also supported. Existing permission
 checks still apply, and no button is shown if no dropdown actions are allowed.
-The bundled local js-contextmenu 0.4.0 assets follow Django's light/dark theme
+The bundled local js-overlay 0.6.1 assets follow Django's light/dark theme
 automatically. If JavaScript is unavailable, the actions remain ordinary links.
 
 ## Nested admin inlines

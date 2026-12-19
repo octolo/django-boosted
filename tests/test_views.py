@@ -344,7 +344,7 @@ def test_dropdown_tools_are_grouped_with_visible_fallback(
     content = response.content.decode()
     assert "data-boost-dropdown-trigger hidden" in content
     assert content.count("data-boost-dropdown-item") == len(grouped)
-    assert "admin_boost/vendor/js-contextmenu/js-contextmenu.js" in content
+    assert "admin_boost/vendor/js-overlay/js-overlay.js" in content
     for item in response.context["boost_dropdown_items"]:
         assert f'href="{item["url"]}"' in content
         assert item["label"] in content
