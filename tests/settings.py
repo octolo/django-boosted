@@ -69,3 +69,20 @@ INSTALLED_APPS += [
 ]
 
 DJANGO_BOOSTED_VIEW_MODULES = ["tests.global_views"]
+
+DJANGO_BOOSTED_ICONS = {
+    "material": (
+        '<span class="material-icons'
+        '{% if class %} {{ class }}{% endif %}"'
+        '{% if style %} style="{{ style }}"{% endif %}'
+        '{% if title %} title="{{ title }}"{% endif %}'
+        ' aria-hidden="true"{{ attrs }}>{{ icon }}</span>'
+    ),
+    "fa": (
+        '<i class="fa-solid fa-{{ icon }}'
+        '{% if class %} {{ class }}{% endif %}"'
+        '{% if style %} style="{{ style }}"{% endif %}'
+        '{% if title %} title="{{ title }}"{% endif %}'
+        '{{ attrs }} aria-hidden="true"></i>'
+    ),
+}

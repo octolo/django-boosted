@@ -16,6 +16,7 @@ django-boosted/
 │       │   ├── views/        # View generators and setup logic
 │       │   ├── fieldsets.py # Fieldset utilities
 │       │   ├── format.py    # Formatting utilities
+│       │   ├── icons.py     # Generic icon rendering
 │       │   ├── tools.py     # Admin tools
 │       │   └── urls.py      # URL registration
 │       ├── models/           # Django models
@@ -61,6 +62,7 @@ The `admin/` directory contains Django admin utilities:
 - **`urls.py`**: URL registration utilities
 - **`fieldsets.py`**: Fieldset manipulation utilities
 - **`format.py`**: Formatting utilities for admin
+- **`icons.py`**: Generic icon rendering from configurable templates
 - **`tools.py`**: Admin tool utilities
 
 ### Package Exports

@@ -768,3 +768,24 @@ def test_generate_sample_campus_opens_nested_inlines(admin_client):
     assert 'data-inline-type="stacked"' in html
     assert 'data-inline-type="tabular"' in html
     assert "admin_boost/nested_inlines.js" in html
+
+
+@pytest.mark.django_db()
+def test_confirm_view_renders_and_posts_extra_actions(admin_client):
+    url = reverse("admin:tests_app_country_confirm_extra_actions_view")
+
+    confirmation = admin_client.get(url)
+    html = confirmation.content.decode()
+    posted = admin_client.post(url, {"action": "schedule"}, follow=True)
+
+    assert confirmation.status_code == 200
+    assert "Save as draft" in html
+    assert "Schedule" in html
+    assert 'name="action" value="draft"' in html
+    assert 'name="action" value="schedule"' in html
+    assert 'class="button success"' in html
+    assert 'class="button secondary"' in html
+    assert 'class="button info"' in html
+    assert "admin_boost/admin_boost.css" in html
+    assert posted.status_code == 200
+    assert "Confirm action received: schedule" in posted.content.decode()

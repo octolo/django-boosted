@@ -8,6 +8,7 @@ Lightweight helpers to extend Django’s admin with extra views, custom forms, a
 - **`AdminBoostModel`** – registers custom URLs, protects them with `admin_site.admin_view`, and injects extra object-tool buttons into the change form.
 - **`AuditMixin`** – adds `created_by`, `updated_by`, `created_at`, `updated_at` with automatic user tracking via middleware.
 - **Additional templates** – a change form template that renders the injected buttons plus a simple “Hello” view as a teaching aid.
+- **Icons** – `self.icon("unicode", "★")` and other icon systems rendered from configurable templates.
 - **Nested admin inlines** – edit stacked and tabular inline trees on one change page. See [Nested admin inlines](docs/nested-inlines.md).
 
 ## Installation
@@ -136,6 +137,82 @@ permission checks still apply, and no button is shown if no dropdown actions
 are allowed for that name.
 The bundled local js-overlay 0.6.1 assets follow Django's light/dark theme
 automatically. If JavaScript is unavailable, the actions remain ordinary links.
+
+## Icons
+
+`AdminBoostModel.icon(system, name, **kwargs)` renders HTML from a template
+registered for that icon system. Built-in systems are `unicode` and `html`.
+Other systems such as `material` are registered in `DJANGO_BOOSTED_ICONS`:
+
+```python
+from django.contrib import admin
+from django_boosted import AdminBoostModel
+
+
+class CountryAdmin(AdminBoostModel):
+    @admin.display(description="Flag")
+    def flag_icon(self, obj):
+        return self.icon("unicode", "&#127757;", title=obj.name)
+
+    @admin.display(description="Map")
+    def map_icon(self, obj):
+        return self.icon("material", "public", class_="md-18", style="color:#205067")
+```
+
+`unicode` accepts a character or an HTML code such as `&#127757;`. `html`
+inserts trusted markup. Keyword arguments are available in the template
+context. Use `class_` or `css_class` for the HTML class, because `class` is a
+Python keyword. Extra kwargs become HTML attributes.
+
+The sample admin registers Material and Font Awesome in
+`DJANGO_BOOSTED_ICONS` and shows Unicode, Material, and Font Awesome icons
+on the Countries changelist.
+
+Override a built-in template or add another system in settings. Values can be
+an inline Django template or a template name:
+
+```python
+DJANGO_BOOSTED_ICONS = {
+    "material": (
+        '<span class="material-icons'
+        '{% if class %} {{ class }}{% endif %}"'
+        '{% if style %} style="{{ style }}"{% endif %}'
+        '{% if title %} title="{{ title }}"{% endif %}'
+        ' aria-hidden="true"{{ attrs }}>{{ icon }}</span>'
+    ),
+    "fa": '<i class="fa-solid fa-{{ icon }} {{ class }}"{% if style %} style="{{ style }}"{% endif %}{{ attrs }}></i>',
+}
+```
+
+The same renderer is available as `django_boosted.icon()` and as the
+`{% boost_icon %}` template tag:
+
+```django
+{% load boosted_tags %}
+{% boost_icon "material" "search" class="md-18" %}
+```
+
+Load the matching webfont in the project; django-boosted only emits the HTML.
+
+Pass the rendered icon to `format_label()`, `format_text()`, or
+`format_with_help_text()`. `format_text()` uses the same color names as
+`format_label()`, without the badge background:
+
+```python
+icon = self.icon("material", "check_circle")
+return self.format_label("Success", "success", size="small", icon=icon)
+
+return self.format_text("France", "success", icon=self.icon("material", "place"))
+
+icon = self.icon("fa", "flag")
+return self.format_with_help_text(obj.name, obj.code, icon=icon)
+
+return self.format_with_help_text(
+    self.format_label("Active", "success", icon=self.icon("material", "check_circle")),
+    self.format_label(obj.code, "info", icon=self.icon("material", "public")),
+    icon=self.icon("fa", "flag"),
+)
+```
 
 ## Nested admin inlines
 

@@ -9,6 +9,7 @@ from .admin import (
     NestedStackedInline,
     NestedTabularInline,
     admin_boost_global_view,
+    icon,
     register_index_view,
 )
 from .decorators import admin_boost_action, admin_boost_link, admin_boost_view
@@ -58,6 +59,7 @@ __all__ = [
     "admin_boost_view",
     "format_audit_user",
     "get_current_user",
+    "icon",
     "register_index_view",
 ]
 

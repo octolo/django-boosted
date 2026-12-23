@@ -46,13 +46,31 @@ def boolean_icon_html(value):
     )
 
 
+def _prepend_icon(icon: str | None, content: str) -> str:
+    if not icon:
+        return content
+    return format_html("{}{}", icon, content)
+
+
 def format_label(
     text: str,
     label_type: str = "info",
     size: str | None = None,
     link: str | None = None,
     style: str | None = None,
+    *,
+    icon: str | None = None,
 ) -> str:
+    """Return a colored admin label, optionally prefixed with an icon.
+
+    Args:
+        text: Label text.
+        label_type: Color name such as ``success`` or ``danger``.
+        size: Optional ``small`` or ``big``.
+        link: Optional URL that turns the label into a link.
+        style: Optional inline CSS.
+        icon: Optional HTML from ``icon()`` rendered before the text.
+    """
     classes = ["boost-label"]
     valid_types = [
         "success",
@@ -73,6 +91,7 @@ def format_label(
         classes.append("link")
     css_class = " ".join(classes)
     tag = "a" if link else "span"
+    content = _prepend_icon(icon, text)
     if link and style:
         return format_html(
             '<{} href="{}" class="{}" style="{}">{}</{}>',
@@ -80,18 +99,75 @@ def format_label(
             link,
             css_class,
             style,
-            text,
+            content,
             tag,
         )
     if link:
         return format_html(
-            '<{} href="{}" class="{}">{}</{}>', tag, link, css_class, text, tag
+            '<{} href="{}" class="{}">{}</{}>', tag, link, css_class, content, tag
         )
     if style:
         return format_html(
-            '<{} class="{}" style="{}">{}</{}>', tag, css_class, style, text, tag
+            '<{} class="{}" style="{}">{}</{}>', tag, css_class, style, content, tag
         )
-    return format_html('<{} class="{}">{}</{}>', tag, css_class, text, tag)
+    return format_html('<{} class="{}">{}</{}>', tag, css_class, content, tag)
+
+
+def format_text(
+    text: str,
+    text_type: str = "info",
+    link: str | None = None,
+    style: str | None = None,
+    *,
+    icon: str | None = None,
+) -> str:
+    """Return colored admin text, optionally prefixed with an icon.
+
+    Args:
+        text: Text content.
+        text_type: Color name such as ``success`` or ``danger``.
+        link: Optional URL that turns the text into a link.
+        style: Optional inline CSS.
+        icon: Optional HTML from ``icon()`` rendered before the text.
+    """
+    classes = ["boost-text"]
+    valid_types = [
+        "success",
+        "info",
+        "warning",
+        "danger",
+        "primary",
+        "secondary",
+        "default",
+    ]
+    if text_type.lower() in valid_types:
+        classes.append(text_type.lower())
+    else:
+        classes.append("info")
+    if link:
+        classes.append("link")
+    css_class = " ".join(classes)
+    tag = "a" if link else "span"
+    content = _prepend_icon(icon, text)
+    if link and style:
+        return format_html(
+            '<{} href="{}" class="{}" style="{}">{}</{}>',
+            tag,
+            link,
+            css_class,
+            style,
+            content,
+            tag,
+        )
+    if link:
+        return format_html(
+            '<{} href="{}" class="{}">{}</{}>', tag, link, css_class, content, tag
+        )
+    if style:
+        return format_html(
+            '<{} class="{}" style="{}">{}</{}>', tag, css_class, style, content, tag
+        )
+    return format_html('<{} class="{}">{}</{}>', tag, css_class, content, tag)
 
 
 def format_status(
@@ -115,7 +191,34 @@ def format_status(
     )
 
 
-def format_with_help_text(html_content: str, help_text: str | None = None) -> str:
+def format_with_help_text(
+    html_content: str,
+    help_text: str | None = None,
+    *,
+    icon: str | None = None,
+) -> str:
+    """Return content with an optional subtitle and leading icon.
+
+    Args:
+        html_content: Main HTML or text.
+        help_text: Optional subtitle rendered under the main content.
+        icon: Optional HTML from ``icon()`` rendered before the main content.
+    """
+    if icon and help_text:
+        return format_html(
+            '<span class="boost-with-help">{}'
+            '<span class="boost-with-help-content">{}</span>'
+            '<small class="help">{}</small></span>',
+            icon,
+            html_content,
+            help_text,
+        )
+    if icon:
+        html_content = format_html(
+            '<span class="boost-with-icon">{}{}</span>',
+            icon,
+            html_content,
+        )
     if help_text:
         return format_html(
             '{}<br><small class="help">{}</small>', html_content, help_text

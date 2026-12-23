@@ -1,7 +1,9 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.core.exceptions import SuspiciousOperation
 from django.db.models.functions import Length
+from django.http import HttpResponseRedirect
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from django_boosted import AdminBoostModel, admin_boost_link, admin_boost_view
@@ -30,8 +32,23 @@ class CountryNameLengthFilter(admin.SimpleListFilter):
 class CountryAdmin(AdminBoostModel):
     inlines = [CityInline]
     search_fields = ["name"]
+
+    class Media:
+        css = {
+            "all": (
+                "https://fonts.googleapis.com/icon?family=Material+Icons",
+                "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css",
+            ),
+        }
+
     list_display = [
         "name",
+        "icon_preview",
+        "colored_text",
+        "text_with_help_text",
+        "text_with_help_text_icons",
+        "label_with_help_text",
+        "label_with_help_text_and_icons",
         "label_link_success_small",
         "label_link_info_small",
         "label_link_warning_default",
@@ -71,9 +88,61 @@ class CountryAdmin(AdminBoostModel):
     def list_export_link(self, request):
         return reverse("admin:tests_app_country_custom_list_view")
 
+    @admin.display(description="Colored text")
+    def colored_text(self, obj):
+        return self.format_text(
+            obj.name,
+            "success",
+            icon=self.icon("material", "place", title=obj.name),
+        )
+
+    @admin.display(description="Text help")
+    def text_with_help_text(self, obj):
+        return self.format_with_help_text(obj.name, "Country")
+
+    @admin.display(description="Both icons")
+    def text_with_help_text_icons(self, obj):
+        return self.format_with_help_text(
+            self.format_label(
+                obj.name,
+                "success",
+                size="small",
+                icon=self.icon("material", "place", title=obj.name),
+            ),
+            self.format_label(
+                "Country",
+                "info",
+                size="small",
+                icon=self.icon("material", "public", title="Country"),
+            ),
+        )
+
+    @admin.display(description="Help text")
+    def label_with_help_text(self, obj):
+        icon = self.icon("material", "place", title=obj.name)
+        icon2 = self.icon("material", "public", title="Country")
+        return self.format_with_help_text(
+            self.format_text(obj.name, icon=icon2), "Country", icon=icon
+        )
+
+    @admin.display(description="Label help")
+    def label_with_help_text_and_icons(self, obj):
+        label = self.format_label(
+            "Active",
+            "success",
+            size="small",
+            icon=self.icon("material", "check_circle", title="Active"),
+        )
+        return self.format_with_help_text(
+            label,
+            obj.name,
+            icon=self.icon("fa", "flag", title=obj.name),
+        )
+
     @admin.display(description="Success Small")
     def label_link_success_small(self, obj):
-        return self.format_label("Success", "success", size="small")
+        icon = self.icon("material", "check_circle", title="Success")
+        return self.format_label("Success", "success", size="small", icon=icon)
 
     @admin.display(description="Info Small")
     def label_link_info_small(self, obj):
@@ -125,6 +194,15 @@ class CountryAdmin(AdminBoostModel):
     def label_link_default_big(self, obj):
         return self.format_label("Default", "default", size="big")
 
+    @admin.display(description="Icon")
+    def icon_preview(self, obj):
+        return format_html(
+            '<span style="white-space:nowrap">{} {} {}</span>',
+            self.icon("unicode", "&#127757;", title=obj.name),
+            self.icon("material", "public", title=obj.name),
+            self.icon("fa", "globe", title=obj.name),
+        )
+
     @admin_boost_view("message", "Custom Message View", dropdown=True)
     def custom_message_view(self, request):
         return {"message": "This is a custom message view"}
@@ -166,6 +244,24 @@ class CountryAdmin(AdminBoostModel):
     @admin_boost_view("form", "Custom Form View")
     def custom_form_view(self, request):
         return {"form": CountryForm()}
+
+    @admin_boost_view("confirm", "Confirm extra actions", requires_object=False)
+    def confirm_extra_actions_view(self, request, confirmed=False):
+        if not confirmed:
+            return {
+                "confirm": (
+                    "This confirm view shows Confirm, two extra actions, and Cancel."
+                ),
+                "choices": ["Confirm", "Cancel"],
+                "confirm_class": "success",
+                "extra_confirms": [
+                    {"action": "draft", "label": "Save as draft", "class": "secondary"},
+                    {"action": "schedule", "label": "Schedule", "class": "info"},
+                ],
+            }
+        action = request.POST.get("action")
+        messages.info(request, f"Confirm action received: {action}")
+        return HttpResponseRedirect(reverse("admin:tests_app_country_changelist"))
 
     @admin_boost_view("json", "Custom Json Object View")
     def custom_json_object_view(self, request, obj):

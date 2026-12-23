@@ -13,6 +13,36 @@ from django.utils.translation import gettext_lazy as _
 
 from .base import ViewGenerator
 
+_CONFIRM_BUTTON_CLASSES = {
+    "default",
+    "success",
+    "info",
+    "warning",
+    "danger",
+    "primary",
+    "secondary",
+}
+
+
+def _sanitize_confirm_class(value: object) -> str:
+    name = str(value or "default")
+    if name in _CONFIRM_BUTTON_CLASSES:
+        return name
+    return "default"
+
+
+def _sanitize_extra_confirms(extras: object) -> list[dict]:
+    sanitized: list[dict] = []
+    if not isinstance(extras, (list, tuple)):
+        return sanitized
+    for extra in extras:
+        if not isinstance(extra, dict):
+            continue
+        item = dict(extra)
+        item["class"] = _sanitize_confirm_class(item.get("class"))
+        sanitized.append(item)
+    return sanitized
+
 
 def _safe_redirect_url(request, fallback: str) -> str:
     referer = request.META.get("HTTP_REFERER")
@@ -72,7 +102,7 @@ class ConfirmViewMixin(ViewGenerator):
                     f"admin:{opts.app_label}_{opts.model_name}_changelist",
                     current_app=self.model_admin.admin_site.name,
                 )
-                if action == "confirm":
+                if action:
                     result = _call_confirm_view(
                         view_func,
                         request,
@@ -100,6 +130,7 @@ class ConfirmViewMixin(ViewGenerator):
 
             confirm_message = payload.get("confirm", _("Are you sure?"))
             choices = payload.get("choices", [_("Confirm"), _("Cancel")])
+            extra_confirms = _sanitize_extra_confirms(payload.get("extra_confirms"))
 
             context = self._build_base_context(request, obj)
             context.update(
@@ -108,11 +139,21 @@ class ConfirmViewMixin(ViewGenerator):
                     "confirm_message": confirm_message,
                     "confirm_choice": choices[0] if len(choices) > 0 else _("Confirm"),
                     "cancel_choice": choices[1] if len(choices) > 1 else _("Cancel"),
+                    "confirm_class": _sanitize_confirm_class(
+                        payload.get("confirm_class")
+                    ),
+                    "extra_confirms": extra_confirms,
+                    "media": self.model_admin.media,
                 }
             )
 
             if payload:
-                excluded = ["confirm", "choices"]
+                excluded = [
+                    "confirm",
+                    "choices",
+                    "confirm_class",
+                    "extra_confirms",
+                ]
                 context.update({k: v for k, v in payload.items() if k not in excluded})
 
             request.current_app = self.model_admin.admin_site.name

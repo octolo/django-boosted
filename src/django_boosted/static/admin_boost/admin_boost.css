@@ -1,10 +1,95 @@
+/* Django admin cells default to vertical-align: top. Center content when a row grows. */
+#changelist #result_list tbody td,
+#changelist #result_list tbody th,
+.inline-group .tabular td,
+.inline-group .tabular th {
+    vertical-align: middle;
+}
+
 .boost-label {
     padding: 4px 10px;
     border-radius: 4px;
     font-size: 12px;
     font-weight: 500;
     white-space: nowrap;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    vertical-align: middle;
+}
+
+.boost-with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    vertical-align: middle;
+}
+
+.boost-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    vertical-align: middle;
+}
+
+.boost-text.success { color: #0f5132; }
+.boost-text.info { color: #084298; }
+.boost-text.warning { color: #664d03; }
+.boost-text.danger { color: #842029; }
+.boost-text.primary { color: #205067; }
+.boost-text.secondary { color: #333333; }
+.boost-text.default { color: #417690; }
+
+.boost-text.link {
+    text-decoration: none;
+}
+
+.boost-text.link:hover {
+    text-decoration: underline;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .boost-text.success { color: #75b798; }
+    html:not([data-theme="light"]) .boost-text.info { color: #6ea8fe; }
+    html:not([data-theme="light"]) .boost-text.warning { color: #ffda6a; }
+    html:not([data-theme="light"]) .boost-text.danger { color: #ea868f; }
+    html:not([data-theme="light"]) .boost-text.primary { color: #79aec8; }
+    html:not([data-theme="light"]) .boost-text.secondary { color: #adb5bd; }
+    html:not([data-theme="light"]) .boost-text.default { color: #79aec8; }
+}
+
+html[data-theme="dark"] .boost-text.success { color: #75b798; }
+html[data-theme="dark"] .boost-text.info { color: #6ea8fe; }
+html[data-theme="dark"] .boost-text.warning { color: #ffda6a; }
+html[data-theme="dark"] .boost-text.danger { color: #ea868f; }
+html[data-theme="dark"] .boost-text.primary { color: #79aec8; }
+html[data-theme="dark"] .boost-text.secondary { color: #adb5bd; }
+html[data-theme="dark"] .boost-text.default { color: #79aec8; }
+
+.boost-with-help {
+    display: inline-grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.35em;
+    align-items: center;
+    vertical-align: middle;
+}
+
+.boost-with-help > .boost-icon,
+.boost-with-help > .material-icons,
+.boost-with-help > i {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+}
+
+.boost-with-help-content {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.boost-with-help > .help {
+    grid-column: 2;
+    grid-row: 2;
 }
 
 .boost-label.success {
@@ -90,16 +175,83 @@
     background-color: #356073;
 }
 
-/* Colored submit buttons for adminform save_buttons */
-.submit-row input.success { background: #198754; color: #fff; }
-.submit-row input.info { background: #0dcaf0; color: #000; }
-.submit-row input.warning { background: #ffc107; color: #000; }
-.submit-row input.danger { background: #dc3545; color: #fff; }
-.submit-row input.primary { background: #205067; color: #fff; }
-.submit-row input.secondary { background: #6c757d; color: #fff; }
+/* Colored buttons shared by adminform save_buttons and confirm actions. */
+.submit-row input.success,
+.confirm button.button.success { background: #198754; color: #fff; }
+.submit-row input.success:hover,
+.submit-row input.success:focus,
+.submit-row input.success:active,
+.confirm button.button.success:hover,
+.confirm button.button.success:focus,
+.confirm button.button.success:active { background: #157347; color: #fff; }
+.submit-row input.info,
+.confirm button.button.info { background: #0dcaf0; color: #000; }
+.submit-row input.info:hover,
+.submit-row input.info:focus,
+.submit-row input.info:active,
+.confirm button.button.info:hover,
+.confirm button.button.info:focus,
+.confirm button.button.info:active { background: #0aa2c0; color: #000; }
+.submit-row input.warning,
+.confirm button.button.warning { background: #ffc107; color: #000; }
+.submit-row input.warning:hover,
+.submit-row input.warning:focus,
+.submit-row input.warning:active,
+.confirm button.button.warning:hover,
+.confirm button.button.warning:focus,
+.confirm button.button.warning:active { background: #e0a800; color: #000; }
+.submit-row input.danger,
+.confirm button.button.danger { background: #dc3545; color: #fff; }
+.submit-row input.danger:hover,
+.submit-row input.danger:focus,
+.submit-row input.danger:active,
+.confirm button.button.danger:hover,
+.confirm button.button.danger:focus,
+.confirm button.button.danger:active { background: #bb2d3b; color: #fff; }
+.submit-row input.primary,
+.confirm button.button.primary { background: #205067; color: #fff; }
+.submit-row input.primary:hover,
+.submit-row input.primary:focus,
+.submit-row input.primary:active,
+.confirm button.button.primary:hover,
+.confirm button.button.primary:focus,
+.confirm button.button.primary:active { background: #417690; color: #fff; }
+.submit-row input.secondary,
+.confirm button.button.secondary { background: #6c757d; color: #fff; }
+.submit-row input.secondary:hover,
+.submit-row input.secondary:focus,
+.submit-row input.secondary:active,
+.confirm button.button.secondary:hover,
+.confirm button.button.secondary:focus,
+.confirm button.button.secondary:active { background: #5c636a; color: #fff; }
+
+.confirm form button.button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    line-height: 0.9375rem;
+    vertical-align: middle;
+}
+
+.confirm button.button.default:hover,
+.confirm button.button.default:focus,
+.confirm button.button.default:active { background: var(--default-button-hover-bg); }
+
+.boost-icon {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.material-icons {
+    font-size: 18px;
+    vertical-align: middle;
+}
 
 .boost-status {
     display: inline-block;
+    vertical-align: middle;
 }
 
 .boost-status.success {
@@ -137,7 +289,8 @@
     border-top: 1px solid #eee;
 }
 
-.confirm-container .submit-row input[name="action"][value="confirm"] {
+.confirm-container .submit-row input[name="action"][value="confirm"],
+.confirm-container .submit-row button[name="action"][value="confirm"] {
     background-color: #ba2121;
     color: white;
     font-weight: bold;
@@ -148,7 +301,8 @@
     color: white;
 }
 
-.confirm-container .submit-row input[type="submit"] {
+.confirm-container .submit-row input[type="submit"],
+.confirm-container .submit-row button[type="submit"] {
     border: none;
     padding: 10px 20px;
     cursor: pointer;

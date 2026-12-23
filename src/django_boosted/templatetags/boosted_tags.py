@@ -2,6 +2,7 @@
 
 from django import template
 
+from django_boosted.admin.icons import icon
 from django_boosted.admin.index import get_index_views
 
 register = template.Library()
@@ -11,6 +12,12 @@ register = template.Library()
 def boosted_index_views(context):
     """Return the admin index panel entries visible to the current user."""
     return get_index_views(context.get("request"))
+
+
+@register.simple_tag
+def boost_icon(system, name, **kwargs):
+    """Render an icon with the configured icon system."""
+    return icon(system, name, **kwargs)
 
 
 @register.filter

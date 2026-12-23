@@ -16,8 +16,10 @@ from .format import (
     boolean_icon_html,
     format_label,
     format_status,
+    format_text,
     format_with_help_text,
 )
+from .icons import icon as render_icon
 from .inlines import (
     active_nested_formsets,
     extend_nested_formsets,
@@ -64,8 +66,10 @@ class AdminBoostFormat:
 
     format_label = staticmethod(format_label)
     format_status = staticmethod(format_status)
+    format_text = staticmethod(format_text)
     format_with_help_text = staticmethod(format_with_help_text)
     boolean_icon_html = staticmethod(boolean_icon_html)
+    icon = staticmethod(render_icon)
 
 
 class AdminBoostModel(ModelAdmin, AdminBoostFormat):

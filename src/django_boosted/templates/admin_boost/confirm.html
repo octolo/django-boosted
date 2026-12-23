@@ -25,8 +25,10 @@
 
 <form method="post">{% csrf_token %}
     <div>
-        <input type="hidden" name="action" value="confirm">
-        <input type="submit" value="{{ confirm_choice }}">
+        <button type="submit" name="action" value="confirm" class="button {{ confirm_class|default:'default' }}">{{ confirm_choice }}</button>
+        {% for extra in extra_confirms %}
+        <button type="submit" name="action" value="{{ extra.action }}" class="button {{ extra.class|default:'default' }}">{{ extra.label }}</button>
+        {% endfor %}
         <a role="button" href="{{ original_url|default:changelist_url }}" class="button cancel-link">{{ cancel_choice }}</a>
     </div>
 </form>
