@@ -5,6 +5,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from django.utils.functional import Promise
+
+DropdownGroup = bool | str | Promise
+
 
 @dataclass
 class AdminBoostViewConfig:
@@ -15,7 +19,7 @@ class AdminBoostViewConfig:
     requires_object: bool | None = None
     permission: str = "view"
     hidden: bool = False
-    dropdown: bool = False
+    dropdown: DropdownGroup = False
 
 
 def admin_boost_view(
@@ -71,7 +75,7 @@ def admin_boost_link(
     *,
     permission: str = "view",
     requires_object: bool = True,
-    dropdown: bool = False,
+    dropdown: DropdownGroup = False,
 ):
     """Register a direct link in the admin object or list tools."""
 

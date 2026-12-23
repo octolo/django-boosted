@@ -100,11 +100,16 @@ The decorated method then receives only `request`.
 ## Dropdown object tools
 
 Set `dropdown=True` on individual `@admin_boost_view` or `@admin_boost_link`
-decorators to group those actions under an **Actions** button. Object actions
-and changelist actions are grouped separately; other tools remain inline.
-For example:
+decorators to group those actions under an **Actions** button. Pass a string
+or a lazy translation such as `_("Export")` to use another button name; every
+tool with the same name reuses that menu.
+Object actions and changelist actions are grouped separately; other tools
+remain inline. For example:
 
 ```python
+from django.utils.translation import gettext_lazy as _
+
+
 @admin_boost_view("message", "Say hello", dropdown=True)
 def hello_view(self, request, obj):
     return {"message": f"Hello {obj}!"}
@@ -113,10 +118,22 @@ def hello_view(self, request, obj):
 @admin_boost_link("Cities", permission="locations.view_city", dropdown=True)
 def city_list_link(self, request, obj):
     return reverse("admin:locations_city_changelist") + f"?country__id__exact={obj.pk}"
+
+
+@admin_boost_view("message", "Export CSV", dropdown=_("Export"))
+def export_csv_view(self, request, obj):
+    return {"message": f"CSV export for {obj}"}
+
+
+@admin_boost_link("Export JSON", dropdown=_("Export"))
+def export_json_link(self, request, obj):
+    return reverse("admin:locations_country_export_json", args=[obj.pk])
 ```
 
-`AdminBoostViewConfig(dropdown=True)` is also supported. Existing permission
-checks still apply, and no button is shown if no dropdown actions are allowed.
+`AdminBoostViewConfig(dropdown=True)` and
+`AdminBoostViewConfig(dropdown=_("Export"))` are also supported. Existing
+permission checks still apply, and no button is shown if no dropdown actions
+are allowed for that name.
 The bundled local js-overlay 0.6.1 assets follow Django's light/dark theme
 automatically. If JavaScript is unavailable, the actions remain ordinary links.
 

@@ -1,9 +1,10 @@
-{% load i18n %}
-{% if boost_dropdown_items %}
-  <li data-boost-dropdown-trigger hidden>
-    <button type="button" aria-haspopup="menu" aria-expanded="false">{% translate "Actions" %}</button>
-  </li>
-  {% for item in boost_dropdown_items %}
-    <li data-boost-dropdown-item><a href="{{ item.url }}">{{ item.label }}</a></li>
+{% if boost_dropdown_groups %}
+  {% for group in boost_dropdown_groups %}
+    <li data-boost-dropdown-trigger data-boost-dropdown-group="{{ forloop.counter0 }}" hidden>
+      <button type="button" aria-haspopup="menu" aria-expanded="false">{{ group.label }}</button>
+    </li>
+    {% for item in group.items %}
+      <li data-boost-dropdown-item data-boost-dropdown-group="{{ forloop.parentloop.counter0 }}"><a href="{{ item.url }}">{{ item.label }}</a></li>
+    {% endfor %}
   {% endfor %}
 {% endif %}

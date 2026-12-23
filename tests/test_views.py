@@ -10,6 +10,7 @@ from django.template.response import TemplateResponse
 from django.test import Client as DjangoClient
 from django.test import RequestFactory
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from django_boosted.admin.views import ViewGenerator
 from django_boosted.decorators import (
@@ -361,8 +362,21 @@ def test_direct_object_link_filters_related_admin_list(admin_client):
 @pytest.mark.parametrize(
     ("page", "grouped", "inline"),
     [
-        ("changelist", {"Custom Message View", "All cities"}, "Custom JSON View"),
-        ("change", {"Custom Message Object View", "Cities"}, "Custom Json Object View"),
+        (
+            "changelist",
+            {"Custom Message View", "All cities", "JSON export", "List export"},
+            "Custom JSON View",
+        ),
+        (
+            "change",
+            {
+                "Custom Message Object View",
+                "Cities",
+                "JSON export",
+                "List export",
+            },
+            "Custom Json Object View",
+        ),
     ],
 )
 def test_dropdown_tools_are_grouped_with_visible_fallback(
@@ -377,8 +391,13 @@ def test_dropdown_tools_are_grouped_with_visible_fallback(
     } == grouped
     assert inline in {item["label"] for item in response.context["object_tools_items"]}
     content = response.content.decode()
-    assert "data-boost-dropdown-trigger hidden" in content
+    assert "data-boost-dropdown-trigger" in content
+    assert content.count("data-boost-dropdown-trigger") == 2
     assert content.count("data-boost-dropdown-item") == len(grouped)
+    assert [group["label"] for group in response.context["boost_dropdown_groups"]] == [
+        "Actions",
+        "Export",
+    ]
     assert "admin_boost/vendor/js-overlay/js-overlay.js" in content
     for item in response.context["boost_dropdown_items"]:
         assert f'href="{item["url"]}"' in content
@@ -397,7 +416,9 @@ def test_dropdown_excludes_links_without_permission_and_is_absent_when_empty(
     client = _client(staff_user)
     response = client.get(reverse("admin:tests_app_country_change", args=[country.pk]))
     assert {item["label"] for item in response.context["boost_dropdown_items"]} == {
-        "Custom Message Object View"
+        "Custom Message Object View",
+        "JSON export",
+        "List export",
     }
 
     staff_user.user_permissions.clear()
@@ -408,6 +429,7 @@ def test_dropdown_excludes_links_without_permission_and_is_absent_when_empty(
     response = client.get(reverse("admin:tests_app_city_changelist"))
     assert response.status_code == 200
     assert not response.context.get("boost_dropdown_items")
+    assert not response.context.get("boost_dropdown_groups")
     assert b"object_tools_dropdown.js" not in response.content
 
 
@@ -464,6 +486,89 @@ def test_dropdown_config_and_extra_context_are_preserved(superuser):
     assert {"label": "Extra link", "url": "/extra/"} in response.context_data[
         "object_tools_items"
     ]
+
+
+@pytest.mark.django_db()
+def test_named_dropdown_groups_reuse_the_same_button(superuser):
+    class GroupedAdmin(CountryAdmin):
+        @admin_boost_view("message", "Export CSV", dropdown=_("Export"))
+        def export_csv_view(self, request):
+            return {"message": "CSV"}
+
+        @admin_boost_link("Export JSON", requires_object=False, dropdown=_("Export"))
+        def export_json_link(self, request):
+            return "/export.json"
+
+        @admin_boost_view(
+            "message",
+            "Configured export",
+            config=AdminBoostViewConfig(dropdown=_("Export")),
+        )
+        def configured_export_view(self, request):
+            return {"message": "Configured export"}
+
+        @admin_boost_link("Reports", requires_object=False, dropdown="Reports")
+        def reports_link(self, request):
+            return "/reports/"
+
+        @admin_boost_view("message", "Default alias", dropdown="actions")
+        def default_alias_view(self, request):
+            return {"message": "Default alias"}
+
+    model_admin = GroupedAdmin(Country, admin.site)
+    request = RequestFactory().get("/")
+    request.user = superuser
+    export_config = model_admin.get_boost_view_config("export_csv_view")
+    configured_config = model_admin.get_boost_view_config("configured_export_view")
+    assert export_config is not None
+    assert configured_config is not None
+    assert str(export_config["dropdown"]) == "Export"
+    assert str(configured_config["dropdown"]) == "Export"
+    assert {
+        item["label"]: str(item["dropdown"])
+        for item in model_admin.get_boost_list_links(request)
+        if item["label"] in {"Export JSON", "Reports"}
+    } == {"Export JSON": "Export", "Reports": "Reports"}
+
+    response = admin.site._registry[Country].changelist_view(
+        request,
+        extra_context={
+            "object_tools_items": [
+                {"label": "Export CSV", "url": "/export.csv", "dropdown": _("Export")},
+                {
+                    "label": "Export JSON",
+                    "url": "/export.json",
+                    "dropdown": _("Export"),
+                },
+                {"label": "Reports", "url": "/reports/", "dropdown": "Reports"},
+                {"label": "Default alias", "url": "/alias/", "dropdown": "actions"},
+            ]
+        },
+    )
+    assert isinstance(response, TemplateResponse)
+    response.render()
+    assert response.context_data is not None
+
+    groups = {
+        group["label"]: {item["label"] for item in group["items"]}
+        for group in response.context_data["boost_dropdown_groups"]
+    }
+    assert groups["Actions"] == {
+        "Custom Message View",
+        "All cities",
+        "Default alias",
+    }
+    assert groups["Export"] == {
+        "JSON export",
+        "List export",
+        "Export CSV",
+        "Export JSON",
+    }
+    assert groups["Reports"] == {"Reports"}
+    html = response.content.decode()
+    assert html.count("data-boost-dropdown-trigger") == 3
+    assert ">Export</button>" in html
+    assert ">Reports</button>" in html
 
 
 @pytest.mark.django_db()

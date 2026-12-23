@@ -24,6 +24,8 @@ from .inlines import (
     nested_inline_formsets,
 )
 from .tools import (
+    dropdown_group,
+    dropdown_group_label,
     get_boost_list_links,
     get_boost_list_tools,
     get_boost_object_links,
@@ -35,11 +37,25 @@ from .views import ViewGenerator, setup_boost_views
 
 
 def _set_object_tools(extra_context, items):
-    extra_context["object_tools_items"] = [
-        item for item in items if not item.get("dropdown")
-    ]
-    extra_context["boost_dropdown_items"] = [
-        item for item in items if item.get("dropdown")
+    inline_items = []
+    dropdown_items = []
+    groups: dict[str, list[dict]] = {}
+    for item in items:
+        group = dropdown_group(item.get("dropdown"))
+        if group is None:
+            inline_items.append(item)
+            continue
+        dropdown_items.append(item)
+        groups.setdefault(group, []).append(item)
+    extra_context["object_tools_items"] = inline_items
+    extra_context["boost_dropdown_items"] = dropdown_items
+    extra_context["boost_dropdown_groups"] = [
+        {
+            "name": name,
+            "label": dropdown_group_label(name),
+            "items": group_items,
+        }
+        for name, group_items in groups.items()
     ]
 
 

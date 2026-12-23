@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.core.exceptions import SuspiciousOperation
 from django.db.models.functions import Length
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from django_boosted import AdminBoostModel, admin_boost_link, admin_boost_view
 
@@ -45,6 +46,14 @@ class CountryAdmin(AdminBoostModel):
         url = reverse("admin:tests_app_city_changelist")
         return f"{url}?country__id__exact={obj.pk}"
 
+    @admin_boost_link("JSON export", dropdown=_("Export"))
+    def object_json_export_link(self, request, obj):
+        return reverse("admin:tests_app_country_custom_json_object_view", args=[obj.pk])
+
+    @admin_boost_link("List export", dropdown=_("Export"))
+    def object_list_export_link(self, request, obj):
+        return reverse("admin:tests_app_country_custom_list_object_view", args=[obj.pk])
+
     @admin_boost_link(
         "All cities",
         permission="tests_app.view_city",
@@ -53,6 +62,14 @@ class CountryAdmin(AdminBoostModel):
     )
     def all_cities_link(self, request):
         return reverse("admin:tests_app_city_changelist")
+
+    @admin_boost_link("JSON export", requires_object=False, dropdown=_("Export"))
+    def json_export_link(self, request):
+        return reverse("admin:tests_app_country_custom_json_view")
+
+    @admin_boost_link("List export", requires_object=False, dropdown=_("Export"))
+    def list_export_link(self, request):
+        return reverse("admin:tests_app_country_custom_list_view")
 
     @admin.display(description="Success Small")
     def label_link_success_small(self, obj):

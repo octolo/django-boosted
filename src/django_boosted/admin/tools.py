@@ -1,14 +1,43 @@
 """Tools methods for django-boosted."""
 
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from .permissions import has_configured_permission
+
+DEFAULT_DROPDOWN_GROUP = "actions"
+
+
+def dropdown_group(value: object) -> str | None:
+    """Return the dropdown group name, or None when the tool stays inline.
+
+    Strings and lazy translations are resolved when the tools are rendered, so
+    ``dropdown=_("Export")`` groups with other ``Export`` entries.
+    """
+    if value is True:
+        return DEFAULT_DROPDOWN_GROUP
+    if not value:
+        return None
+    name = str(value).strip()
+    if not name:
+        return None
+    if name.casefold() == DEFAULT_DROPDOWN_GROUP:
+        return DEFAULT_DROPDOWN_GROUP
+    return name
+
+
+def dropdown_group_label(group: str) -> str:
+    """Return the button label for a dropdown group."""
+    if group == DEFAULT_DROPDOWN_GROUP:
+        return str(_("Actions"))
+    return group
 
 
 def _tool_item(config: dict, url: str) -> dict:
     item = {"label": config["label"], "url": url}
-    if config.get("dropdown"):
-        item["dropdown"] = True
+    dropdown = config.get("dropdown")
+    if dropdown:
+        item["dropdown"] = dropdown
     return item
 
 
