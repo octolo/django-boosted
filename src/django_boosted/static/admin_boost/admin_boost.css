@@ -1,8 +1,7 @@
-/* Django admin cells default to vertical-align: top. Center content when a row grows. */
+/* Django admin cells default to vertical-align: top. Center changelist content when a row grows.
+   Tabular inlines keep top alignment: Django places the original object label at the top of the row. */
 #changelist #result_list tbody td,
-#changelist #result_list tbody th,
-.inline-group .tabular td,
-.inline-group .tabular th {
+#changelist #result_list tbody th {
     vertical-align: middle;
 }
 
