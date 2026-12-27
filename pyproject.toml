@@ -23,12 +23,14 @@ keywords = [
   "python",
 ]
 dependencies = [
-  "Django>=5.2,<6.0",
+  "Django>=5.2,<7.0",
   "django-virtualqueryset>=1.0.0",
 ]
 classifiers = [
   "Framework :: Django",
-  "Framework :: Django :: 5.0",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -52,8 +54,8 @@ dev = [
   "bandit>=1.7",
   "pip-audit>=2.7",
   "mypy>=1.13",
-  "django-stubs>=5.2,<6",
-  "django-stubs-ext>=5.2,<6",
+  "django-stubs>=5.2,<7",
+  "django-stubs-ext>=5.2,<7",
   "radon>=6.0",
   "vulture>=2.14",
   "coverage>=7.6",

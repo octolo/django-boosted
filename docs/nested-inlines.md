@@ -4,7 +4,7 @@
 page. Django builds, validates, and saves every formset. django-boosted adds
 the missing parent-to-child relationship.
 
-Requires Django `>=5.2,<6.0`.
+Requires Django `>=5.2,<7.0`.
 
 ## Classes
 
