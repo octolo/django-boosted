@@ -1,6 +1,6 @@
 """Template tags for django_boosted."""
 
-from django import template
+from django import VERSION, template
 
 from django_boosted.admin.icons import icon
 from django_boosted.admin.index import get_index_views
@@ -18,6 +18,12 @@ def boosted_index_views(context):
 def boost_icon(system, name, **kwargs):
     """Render an icon with the configured icon system."""
     return icon(system, name, **kwargs)
+
+
+@register.simple_tag
+def boost_breadcrumb_list():
+    """Django 6.1 renders admin breadcrumbs as an ordered list."""
+    return VERSION >= (6, 1)
 
 
 @register.filter

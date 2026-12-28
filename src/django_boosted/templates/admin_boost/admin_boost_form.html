@@ -4,16 +4,7 @@
 {% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
 {% block breadcrumbs %}
-<div class="breadcrumbs">
-<a href="{% url 'admin:index' %}">{% trans "Home" %}</a>
-{% if changelist_url %}
-&rsaquo; <a href="{{ changelist_url }}">{{ opts.verbose_name_plural|capfirst }}</a>
-{% endif %}
-{% if original_url %}
-&rsaquo; <a href="{{ original_url }}">{{ object|truncatewords:"18" }}</a>
-{% endif %}
-&rsaquo; {{ title }}
-</div>
+{% include "admin_boost/breadcrumbs.html" with breadcrumb_form=1 %}
 {% endblock %}
 
 {% block content %}

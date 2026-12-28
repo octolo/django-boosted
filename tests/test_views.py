@@ -339,6 +339,24 @@ def test_object_tools_button_is_visible(admin_client):
 
 
 @pytest.mark.django_db()
+def test_change_form_breadcrumb_matches_django_markup(admin_client):
+    import django
+
+    country_obj = Country.objects.create(name="Breadcrumb")
+    change_url = reverse("admin:tests_app_country_change", args=[country_obj.pk])
+    content = admin_client.get(change_url).content.decode()
+
+    if django.VERSION >= (6, 1):
+        assert '<ol class="breadcrumbs">' in content
+        assert 'aria-current="page"' in content
+        assert '<div class="breadcrumbs">' not in content
+    else:
+        assert '<div class="breadcrumbs">' in content
+        assert '<ol class="breadcrumbs">' not in content
+    assert "Breadcrumb" in content
+
+
+@pytest.mark.django_db()
 def test_direct_object_link_filters_related_admin_list(admin_client):
     france = Country.objects.create(name="France")
     germany = Country.objects.create(name="Germany")

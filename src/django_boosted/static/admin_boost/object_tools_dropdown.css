@@ -5,6 +5,7 @@
 
 .object-tools [data-boost-dropdown-trigger] button {
     display: block;
+    float: left;
     border: 0;
     border-radius: 15px;
     padding: 3px 12px;
