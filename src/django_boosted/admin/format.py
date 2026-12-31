@@ -191,6 +191,25 @@ def format_status(
     )
 
 
+def format_progress(done: int, total: int, text: str | None = None) -> str:
+    """Return a progress bar, with its figures.
+
+    Args:
+        done: How many items are finished.
+        total: How many there are. The bar shows no position when it is zero.
+        text: Text to show instead of ``3 / 10``.
+    """
+    if not total:
+        bar = format_html('<progress class="{}"></progress>', "boost-progress")
+        return format_html("{} {}", bar, text) if text else bar
+    return format_html(
+        '<progress class="boost-progress" max="{}" value="{}"></progress> {}',
+        total,
+        min(max(done, 0), total),
+        f"{done} / {total}" if text is None else text,
+    )
+
+
 def format_with_help_text(
     html_content: str,
     help_text: str | None = None,

@@ -1,4 +1,9 @@
-from django_boosted.admin.format import format_label, format_text, format_with_help_text
+from django_boosted.admin.format import (
+    format_label,
+    format_progress,
+    format_text,
+    format_with_help_text,
+)
 from django_boosted.admin.icons import icon
 
 
@@ -88,3 +93,20 @@ def test_format_with_help_text_accepts_label_html_on_both_lines():
     assert '<small class="help"><span class="boost-label info">' in rendered
     assert rendered.index("fa-flag") < rendered.index("place")
     assert rendered.index("France") < rendered.index("public")
+
+
+def test_format_progress_shows_the_bar_and_its_figures():
+    assert format_progress(3, 10) == (
+        '<progress class="boost-progress" max="10" value="3"></progress> 3 / 10'
+    )
+    # A total that was too low does not break the bar.
+    assert 'value="10"' in format_progress(12, 10)
+
+
+def test_format_progress_without_a_total_has_no_position():
+    assert format_progress(0, 0) == '<progress class="boost-progress"></progress>'
+    assert "value=" not in format_progress(0, 0, text="starting")
+
+
+def test_format_progress_escapes_its_text():
+    assert "&lt;b&gt;" in format_progress(1, 2, text="<b>")
