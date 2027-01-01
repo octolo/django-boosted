@@ -52,7 +52,7 @@ class SettingAdmin(admin.ModelAdmin):
     def display_value(self, obj):
         if _is_simple(obj.value):
             return reveal_html(str(obj.value))
-        return _("complexe")
+        return _("complex")
 
     @admin.display(description=_("Value"))
     def display_full_value(self, obj):
@@ -61,4 +61,4 @@ class SettingAdmin(admin.ModelAdmin):
         as_json = _as_json(obj.value)
         if as_json is not None:
             return reveal_html(format_html("<pre class='boost-json'>{}</pre>", as_json))
-        return _("complexe")
+        return _("complex")

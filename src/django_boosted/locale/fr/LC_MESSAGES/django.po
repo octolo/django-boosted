@@ -1,0 +1,187 @@
+# French translation.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+#: admin/format.py templates/admin_boost/widgets/reveal.html
+msgid "Reveal"
+msgstr "Afficher"
+
+#: admin/format.py
+msgid "Yes"
+msgstr "Oui"
+
+#: admin/format.py
+msgid "No"
+msgstr "Non"
+
+#: admin/model.py
+#, python-format
+msgid "Action '%(action)s' is defined but no handler method 'handle_%(action)s' exists."
+msgstr "L’action « %(action)s » est définie, mais la méthode « handle_%(action)s » n’existe pas."
+
+#: admin/settings.py models/settings.py
+msgid "Value"
+msgstr "Valeur"
+
+#: admin/settings.py
+msgid "complex"
+msgstr "complexe"
+
+#: admin/tools.py
+msgid "Actions"
+msgstr "Actions"
+
+#: admin/views/confirm.py
+msgid "Are you sure?"
+msgstr "Êtes-vous sûr ?"
+
+#: admin/views/confirm.py
+msgid "Confirm"
+msgstr "Confirmer"
+
+#: admin/views/confirm.py
+msgid "Cancel"
+msgstr "Annuler"
+
+#: admin/views/list.py
+msgid "Invalid list filter parameters."
+msgstr "Les filtres de la liste ne sont pas valides."
+
+#: admin/views/list.py
+#, python-format
+msgid "0 of %(cnt)s selected"
+msgstr "0 sur %(cnt)s sélectionné"
+
+#: apps.py
+msgid "Django Boosted"
+msgstr "Django Boosted"
+
+#: models/global_view.py templates/admin_boost/index.html
+msgid "Boosted"
+msgstr "Boosted"
+
+#: models/mixins.py
+msgid "created by"
+msgstr "créé par"
+
+#: models/mixins.py
+msgid "updated by"
+msgstr "modifié par"
+
+#: models/mixins.py
+msgid "created at"
+msgstr "créé le"
+
+#: models/mixins.py
+msgid "updated at"
+msgstr "modifié le"
+
+#: models/settings.py models/urls.py
+msgid "Name"
+msgstr "Nom"
+
+#: models/settings.py
+msgid "Setting"
+msgstr "Réglage"
+
+#: models/settings.py
+msgid "Settings"
+msgstr "Réglages"
+
+#: models/urls.py
+msgid "URL"
+msgstr "URL"
+
+#: models/urls.py
+msgid "Namespace"
+msgstr "Espace de noms"
+
+#: models/urls.py
+msgid "Module"
+msgstr "Module"
+
+#: models/urls.py
+msgid "App Label"
+msgstr "Application"
+
+#: models/urls.py
+msgid "Model"
+msgstr "Modèle"
+
+#: models/urls.py
+msgid "Reverse Name"
+msgstr "Nom pour reverse()"
+
+#: models/urls.py
+msgid "Lookup Str"
+msgstr "Motif de l’adresse"
+
+#: models/urls.py
+msgid "URLs"
+msgstr "URL"
+
+#: templates/admin_boost/admin_boost_form.html
+#: templates/admin_boost/message.html
+msgid "Django site admin"
+msgstr "Site d’administration de Django"
+
+#: templates/admin_boost/admin_boost_form.html
+msgid "Save"
+msgstr "Enregistrer"
+
+#: templates/admin_boost/admin_boost_form.html
+msgid "No form available in context."
+msgstr "Aucun formulaire n’est disponible."
+
+#: templates/admin_boost/breadcrumbs.html
+msgid "Home"
+msgstr "Accueil"
+
+#: templates/admin_boost/edit_inline/stacked.html
+#: templates/admin_boost/edit_inline/tabular.html
+msgid "Change"
+msgstr "Modification"
+
+#: templates/admin_boost/edit_inline/stacked.html
+#: templates/admin_boost/edit_inline/tabular.html
+msgid "View"
+msgstr "Afficher"
+
+#: templates/admin_boost/edit_inline/stacked.html
+#: templates/admin_boost/edit_inline/tabular.html
+msgid "View on site"
+msgstr "Voir sur le site"
+
+#: templates/admin_boost/edit_inline/stacked.html
+#: templates/admin_boost/edit_inline/tabular.html
+msgid "Remove"
+msgstr "Enlever"
+
+#: templates/admin_boost/edit_inline/tabular_columns.html
+msgid "Delete?"
+msgstr "Supprimer ?"
+
+#: templates/admin_boost/index.html
+msgid "Recent actions"
+msgstr "Actions récentes"
+
+#: templates/admin_boost/index.html
+msgid "My actions"
+msgstr "Mes actions"
+
+#: templates/admin_boost/index.html
+msgid "None available"
+msgstr "Aucun(e) disponible"
+
+#: templates/admin_boost/index.html
+msgid "Unknown content"
+msgstr "Contenu inconnu"
+
+#: templates/admin_boost/message.html
+msgid "Back"
+msgstr "Retour"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "django-boosted"
-version = "1.5.0"
+version = "1.6.0"
 description = "Reusable helpers to register custom Django admin views and object tools."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -71,7 +71,7 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-django_boosted = ["templates/**/*", "static/**/*"]
+django_boosted = ["templates/**/*", "static/**/*", "locale/**/*"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "tests.settings"

@@ -37,7 +37,7 @@ class SettingManager(VirtualManager):
 
     Each entry exposes the setting name and its raw value. The value keeps its
     original Python type so the admin can decide how to render it (simple text,
-    pretty JSON or an opaque "complexe" placeholder).
+    pretty JSON or an opaque "complex" placeholder).
     """
 
     def get_data(self) -> list[dict[str, Any]]:
