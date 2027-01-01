@@ -214,6 +214,14 @@ return self.format_with_help_text(
 )
 ```
 
+`format_progress(done, total)` shows how far a long task is. Without a total, the bar
+moves without a position:
+
+```python
+return self.format_progress(obj.done, obj.total)
+return self.format_progress(obj.done, obj.total, text="about 5 min left")
+```
+
 ## Nested admin inlines
 
 `AdminBoostModel` can edit inline trees of any finite depth. A class that owns

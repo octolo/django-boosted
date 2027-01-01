@@ -335,3 +335,9 @@ html[data-theme="dark"] .boost-text.default { color: #79aec8; }
 .boost-reveal-toggle:hover {
     opacity: 1;
 }
+
+.boost-progress {
+  accent-color: var(--primary);
+  vertical-align: middle;
+  width: 8em;
+}

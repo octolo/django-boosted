@@ -15,6 +15,7 @@ from .fieldsets import add_to_fieldset, remove_from_fieldset
 from .format import (
     boolean_icon_html,
     format_label,
+    format_progress,
     format_status,
     format_text,
     format_with_help_text,
@@ -65,6 +66,7 @@ class AdminBoostFormat:
     """Admin format mixin."""
 
     format_label = staticmethod(format_label)
+    format_progress = staticmethod(format_progress)
     format_status = staticmethod(format_status)
     format_text = staticmethod(format_text)
     format_with_help_text = staticmethod(format_with_help_text)
