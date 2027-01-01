@@ -469,6 +469,20 @@ Sensitive setting names are still excluded. `SecretCharField`,
 they do not encrypt data at rest or prevent a browser from reading an editable
 field value.
 
+## Translations
+
+The admin texts are in English, with a French translation. Django chooses the
+language as usual, from `LANGUAGE_CODE` or `LocaleMiddleware`.
+
+After changing a text, update the translation with gettext installed, fill in the
+new entries of `django.po`, then compile it:
+
+```bash
+cd src/django_boosted
+django-admin makemessages -l fr --add-location file --no-wrap --no-obsolete
+django-admin compilemessages
+```
+
 ## Development commands
 
 ```bash
